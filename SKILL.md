@@ -11,6 +11,17 @@ metadata:
 
 The execution model is in `blender-core`. UVs come from `blender-retopology-uv` and materials from `blender-pbr-materials`.
 
+## House adaptation — how lugas works
+
+- Execute first, then report briefly in casual Indonesian. Never gate in-scope reversible work behind confirmation; ask only when an external fact is missing or a choice is consequential.
+- Anti-lalai: a deliverable is done only after the FINAL artifact itself is verified (opened / rendered / re-imported / measured). A log line or a sub-process claim is not evidence.
+- One task to completion before switching topics. Hand deliverables over by path in the report.
+- Never invent versions, prices, file paths or platform rules: check live, or state plainly that it's unverified.
+- Pick and combine whichever installed skills are optimal for the task without asking per skill; name the skills used in the report.
+- VM reality: Blender is NOT installed on this VM yet (lugas plans to rent a GPU). Treat local Blender execution as unavailable: prepare scripts/specs that are ready to run on the external/GPU machine, validate everything that can be validated without Blender, and state plainly what still needs a real Blender run. Scratch and render output go under `~/workspace`, never `/tmp` (512 MB tmpfs). One render at a time (1.5 shared CPU, 6 GB RAM, no GPU).
+- PATEN: lugas's project rule files override this skill on conflict. Flag the conflict to lugas instead of silently following the skill.
+- A bake counts only when the saved map files exist, are non-zero, and at least the normal map has been opened and eyeballed (flat areas ≈ (128,128,255), no black ray-miss regions).
+
 ## One call
 ```
 scripts/bake_maps.py -- --low SM_Crate --high Crate_high Crate_bolts --maps normal ao curvature id \
@@ -65,5 +76,6 @@ ORM = R:AO G:Roughness B:Metallic, the glTF/Unreal standard. Unity uses a differ
 - The target image must be the **active** Image Texture node in **every** material of the low object (the script handles this).
 - Baking in Cycles uses the active UV map (`--uv-layer` to pick).
 - Images aren't saved automatically: `img.save()` or `save_render`. Packed or internal images disappear on reload.
+- After baking, verify the deliverables: every expected `T_*` file exists on disk with non-zero size, and open the normal map — flat areas should read ≈ (128, 128, 255) with no black ray-miss patches. A bake that "completed" with missing files is a failed bake.
 - 5.2: the Cycles texture cache (`.tx`) is for render memory and doesn't affect bake results.
 - Run `blender-asset-qa` on low + high first, because flipped normals and floating chunks produce most bake garbage.
